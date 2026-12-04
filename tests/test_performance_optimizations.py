@@ -21,7 +21,7 @@ from semantic_tag_increment.parser import SemanticVersion
 class TestPerformanceOptimizations(unittest.TestCase):
     """Test performance optimization features."""
 
-    def test_regex_performance_with_ascii_flag(self):
+    def test_regex_performance_with_ascii_flag(self) -> None:
         """Test that the regex uses ASCII flag for better performance."""
         # The regex should be compiled with re.ASCII flag
         pattern = SemanticVersion.SEMVER_PATTERN
@@ -33,14 +33,14 @@ class TestPerformanceOptimizations(unittest.TestCase):
             "Regex should use ASCII flag for performance",
         )
 
-    def test_version_cache_initialization(self):
+    def test_version_cache_initialization(self) -> None:
         """Test that version cache is properly initialized."""
         incrementer = VersionIncrementer({"v1.0.0", "v2.0.0", "v3.0.0"})
 
         # Cache should start as None
         self.assertIsNone(incrementer._normalized_tags_cache)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
-    def test_version_cache_building(self):
+    def test_version_cache_building(self) -> None:
         """Test that version cache is built on first access."""
         existing_tags = {"v1.0.0", "v2.0.0", "v3.0.0"}
         incrementer = VersionIncrementer(existing_tags)
@@ -55,7 +55,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
         self.assertEqual(len(cache), len(existing_tags))
         self.assertTrue(result)
 
-    def test_version_cache_invalidation(self):
+    def test_version_cache_invalidation(self) -> None:
         """Test that cache is invalidated when tags are updated."""
         initial_tags = {"v1.0.0", "v2.0.0"}
         incrementer = VersionIncrementer(initial_tags)
@@ -76,7 +76,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
         assert cache is not None
         self.assertEqual(len(cache), len(new_tags))
 
-    def test_normalized_version_performance(self):
+    def test_normalized_version_performance(self) -> None:
         """Test that version normalization is efficient."""
         incrementer = VersionIncrementer()
 
@@ -94,7 +94,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
                 result = incrementer._normalize_version_string(input_version)  # pyright: ignore[reportPrivateUsage]  # tests internals
                 self.assertEqual(result, expected)
 
-    def test_cache_performance_improvement(self):
+    def test_cache_performance_improvement(self) -> None:
         """Test that caching provides measurable performance improvement."""
         # Create a moderately large set of existing tags for testing
         large_tag_set = {f"v{i}.0.0" for i in range(1000)}
@@ -132,7 +132,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
                 f"Cache should provide speedup, got {speedup:.1f}x",
             )
 
-    def test_update_existing_tags_method(self):
+    def test_update_existing_tags_method(self) -> None:
         """Test the new update_existing_tags method."""
         initial_tags = {"v1.0.0", "v2.0.0"}
         new_tags = {"v3.0.0", "v4.0.0", "v5.0.0"}
@@ -148,7 +148,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
         # Verify cache is invalidated
         self.assertIsNone(incrementer._normalized_tags_cache)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
-    def test_regex_pattern_optimization(self):
+    def test_regex_pattern_optimization(self) -> None:
         """Test that the optimized regex pattern works correctly."""
         # Test cases that should parse successfully
         valid_versions = [
@@ -170,7 +170,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
                         f"Valid version '{version_str}' should parse successfully"
                     )
 
-    def test_version_exists_with_prefixes(self):
+    def test_version_exists_with_prefixes(self) -> None:
         """Test that version checking works correctly with and without prefixes."""
         existing_tags = {"v1.0.0", "2.0.0", "V3.0.0"}
         incrementer = VersionIncrementer(existing_tags)

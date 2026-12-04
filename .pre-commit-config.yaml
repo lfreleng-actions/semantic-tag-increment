@@ -83,11 +83,16 @@ repos:
     rev: ad26ebfa797fcb9b8f83275937c1c1d6e126719c  # frozen: v2.4.1
     hooks:
       - id: mypy
-        files: ^src/.+\.py$
+        files: ^(src|tests)/.+\.py$
+        # Check the whole tree: given only test files, mypy cannot find
+        # the package under src/ and would treat its imports as Any.
+        pass_filenames: false
+        args: [--ignore-missing-imports, --scripts-are-modules, src, tests]
         additional_dependencies:
           - types-PyYAML>=6.0.0
           - typer>=0.16.0
           - GitPython>=3.1.0
+          - pytest>=9.0.3
           - typing_extensions>=4.0.0
 
   - repo: https://github.com/btford/write-good

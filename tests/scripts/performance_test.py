@@ -33,7 +33,7 @@ def generate_test_versions(count: int) -> list[str]:
     return versions
 
 
-def benchmark_regex_performance():
+def benchmark_regex_performance() -> None:
     """Benchmark regex parsing performance."""
     print("🚀 Benchmarking Regex Performance")
     print("=" * 50)
@@ -72,7 +72,7 @@ def benchmark_regex_performance():
     print()
 
 
-def benchmark_version_checking_performance():
+def benchmark_version_checking_performance() -> None:
     """Benchmark version existence checking with caching."""
     print("🚀 Benchmarking Version Checking Performance")
     print("=" * 50)
@@ -117,7 +117,7 @@ def benchmark_version_checking_performance():
     print()
 
 
-def benchmark_cache_efficiency():
+def benchmark_cache_efficiency() -> None:
     """Benchmark the cache efficiency by comparing with and without cache."""
     print("🚀 Benchmarking Cache Efficiency")
     print("=" * 50)
@@ -162,7 +162,7 @@ def benchmark_cache_efficiency():
     print()
 
 
-def main():
+def main() -> None:
     """Run all performance benchmarks."""
     print("🧪 Semantic Tag Increment Performance Tests")
     print("=" * 50)

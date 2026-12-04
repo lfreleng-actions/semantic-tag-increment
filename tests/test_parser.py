@@ -96,7 +96,7 @@ class TestSemanticVersionParser:
             _ = SemanticVersion.parse("")
 
         with pytest.raises(ValueError):
-            _ = SemanticVersion.parse(None)  # pyright: ignore[reportArgumentType]  # deliberately invalid type
+            _ = SemanticVersion.parse(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # deliberately invalid type
 
     def test_basic_version_parsing(self) -> None:
         """Test parsing basic version components."""

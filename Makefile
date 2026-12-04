@@ -37,7 +37,7 @@ test-property: ## Run property-based tests
 lint: ## Run all linting checks
 	uv run ruff check src/ tests/
 	uv run ruff format --check src/ tests/
-	uv run mypy src/
+	uv run mypy src/ tests/
 
 format: ## Format code with ruff
 	uv run ruff format src/ tests/
