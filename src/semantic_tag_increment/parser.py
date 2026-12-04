@@ -69,6 +69,10 @@ class SemanticVersion:
 
         Raises:
             ValueError: If the version string is not a valid semantic version
+                (``ParseError``, a ``ValueError``, for a malformed string)
+            SecurityError: If the version string is longer than
+                ``MAX_VERSION_LENGTH`` characters; this is not a
+                ``ValueError``
         """
         if not isinstance(version_string, str):  # pyright: ignore[reportUnnecessaryIsInstance]
             raise ValueError(  # pyright: ignore[reportUnreachable]
@@ -301,6 +305,19 @@ class SemanticVersion:
         if not isinstance(other, SemanticVersion):
             return NotImplemented
         return self.compare_precedence(other) == 0
+
+    @override
+    def __hash__(self) -> int:
+        """Hash on precedence, so versions that compare equal hash equally."""
+        identifiers = (
+            None
+            if self.prerelease is None
+            else tuple(
+                int(identifier) if identifier.isdigit() else identifier
+                for identifier in self.prerelease.split(".")
+            )
+        )
+        return hash((self.major, self.minor, self.patch, identifiers))
 
     def __lt__(self, other: "SemanticVersion") -> bool:
         """Check if this version is less than another."""
