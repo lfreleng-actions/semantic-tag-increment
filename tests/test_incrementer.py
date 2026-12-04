@@ -610,6 +610,24 @@ class TestEdgeCases:
             assert result.metadata is None
             assert result.prefix == "v"
 
+    @pytest.mark.parametrize(
+        ("version_string", "existing_tags", "expected"),
+        [
+            ("v1.2.3+build.1", set[str](), "v1.2.4-dev.1"),
+            ("1.2.3-rc.1+build.1", {"1.2.3-rc.2"}, "1.2.4-rc.1"),
+        ],
+    )
+    def test_strip_metadata_from_new_prereleases(
+        self, version_string: str, existing_tags: set[str], expected: str
+    ) -> None:
+        """A first or conflict-moved pre-release drops unkept metadata."""
+        incrementer = VersionIncrementer(existing_tags, preserve_metadata=False)
+        version = SemanticVersion.parse(version_string)
+        result = incrementer.increment(version, IncrementType.PRERELEASE)
+
+        assert result.to_string() == expected
+        assert result.metadata is None
+
     def test_empty_prerelease_components(self) -> None:
         """Test handling of unusual prerelease patterns."""
         incrementer = VersionIncrementer()

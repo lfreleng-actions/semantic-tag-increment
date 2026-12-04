@@ -142,6 +142,7 @@ class PrereleaseIncrementer(VersionIncrementerBase):
         # Determine first available prerelease by checking for conflicts
         # Start with patch + 1 as default
         patch = version.patch + 1
+        metadata = version.metadata if self.preserve_metadata else None
 
         # Try incremented patch with different prerelease numbers using the shared helper
         for p in range(patch, patch + 5):
@@ -150,7 +151,7 @@ class PrereleaseIncrementer(VersionIncrementerBase):
                 minor=version.minor,
                 patch=p,
                 prerelease_type=prerelease_id,
-                metadata=version.metadata,
+                metadata=metadata,
                 prefix=version.prefix,
                 max_attempts=min(
                     self.MAX_PRERELEASE_ATTEMPTS, self.MAX_PATCH_ATTEMPTS
@@ -165,7 +166,7 @@ class PrereleaseIncrementer(VersionIncrementerBase):
             minor=version.minor,
             patch=version.patch,
             prerelease=f"{prerelease_id}.1",
-            metadata=version.metadata if self.preserve_metadata else None,
+            metadata=metadata,
             prefix=version.prefix,
         )
 
@@ -223,7 +224,7 @@ class PrereleaseIncrementer(VersionIncrementerBase):
                 minor=version.minor,
                 patch=patch,
                 prerelease_type=prerelease_base,
-                metadata=version.metadata,
+                metadata=candidate.metadata,
                 prefix=version.prefix,
             )
 
