@@ -107,11 +107,13 @@ def _validate_increment_inputs(request: IncrementRequest) -> None:
             "Prerelease type cannot be empty if provided"
         )
 
+    # Each dot-separated identifier must be non-empty, as semver requires
     if request.prerelease_type and not re.fullmatch(
-        r"[a-zA-Z0-9.-]+", request.prerelease_type
+        r"[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*", request.prerelease_type
     ):
         ErrorReporter.log_and_raise_validation_error(
-            "Prerelease type must contain only alphanumeric characters, hyphens, and dots"
+            "Prerelease type must be dot-separated identifiers of"
+            + " alphanumeric characters and hyphens"
         )
 
     effective_path = ModeHelper.get_effective_path(request.mode, request.path)
