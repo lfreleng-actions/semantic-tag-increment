@@ -19,9 +19,7 @@ from semantic_tag_increment.cli_interface import app
 class TestCLI:
     """Test the simplified CLI interface."""
 
-    def setup_method(self) -> None:
-        """Set up test fixtures."""
-        self.runner = CliRunner(env={"COLUMNS": "300", "LINES": "100"})
+    runner: CliRunner = CliRunner(env={"COLUMNS": "300", "LINES": "100"})
 
     def test_cli_help(self) -> None:
         """Test CLI help output."""
@@ -56,7 +54,7 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_increment_basic_patch(self, mock_get_tags) -> None:
+    def test_increment_basic_patch(self, mock_get_tags: MagicMock) -> None:
         """Test basic patch increment."""
         mock_get_tags.return_value = set()
 
@@ -70,7 +68,7 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_increment_basic_minor(self, mock_get_tags) -> None:
+    def test_increment_basic_minor(self, mock_get_tags: MagicMock) -> None:
         """Test basic minor increment."""
         mock_get_tags.return_value = set()
 
@@ -84,7 +82,7 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_increment_basic_major(self, mock_get_tags) -> None:
+    def test_increment_basic_major(self, mock_get_tags: MagicMock) -> None:
         """Test basic major increment."""
         mock_get_tags.return_value = set()
 
@@ -98,7 +96,7 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_increment_prerelease(self, mock_get_tags) -> None:
+    def test_increment_prerelease(self, mock_get_tags: MagicMock) -> None:
         """Test prerelease increment."""
         mock_get_tags.return_value = set()
 
@@ -120,7 +118,7 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_increment_no_prefix(self, mock_get_tags) -> None:
+    def test_increment_no_prefix(self, mock_get_tags: MagicMock) -> None:
         """Test increment without version prefix."""
         mock_get_tags.return_value = set()
 
@@ -158,7 +156,9 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_increment_with_conflicts_disabled(self, mock_get_tags) -> None:
+    def test_increment_with_conflicts_disabled(
+        self, _mock_get_tags: MagicMock
+    ) -> None:
         """Test increment with conflict checking disabled."""
         # Should not call get_existing_tags when conflicts disabled
         result = self.runner.invoke(
@@ -178,7 +178,9 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_increment_output_format_numeric(self, mock_get_tags) -> None:
+    def test_increment_output_format_numeric(
+        self, mock_get_tags: MagicMock
+    ) -> None:
         """Test increment with numeric output format."""
         mock_get_tags.return_value = set()
 
@@ -204,7 +206,9 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_increment_output_format_both(self, mock_get_tags) -> None:
+    def test_increment_output_format_both(
+        self, mock_get_tags: MagicMock
+    ) -> None:
         """Test increment with both output formats."""
         mock_get_tags.return_value = set()
 
@@ -259,7 +263,7 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_suggest_flag(self, mock_get_tags) -> None:
+    def test_suggest_flag(self, mock_get_tags: MagicMock) -> None:
         """Test --suggest flag."""
         mock_get_tags.return_value = set()
 
@@ -281,7 +285,9 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_suggest_flag_with_patch_increment(self, mock_get_tags) -> None:
+    def test_suggest_flag_with_patch_increment(
+        self, mock_get_tags: MagicMock
+    ) -> None:
         """Test --suggest flag with patch increment type."""
         mock_get_tags.return_value = set()
 
@@ -296,7 +302,9 @@ class TestCLI:
     @patch(
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
-    def test_suggest_flag_default_increment(self, mock_get_tags) -> None:
+    def test_suggest_flag_default_increment(
+        self, mock_get_tags: MagicMock
+    ) -> None:
         """Test --suggest flag with default increment (should use prerelease)."""
         mock_get_tags.return_value = set()
 
@@ -333,19 +341,21 @@ class TestCLI:
 class TestGitHubActions:
     """Test GitHub Actions integration."""
 
-    @patch.dict("os.environ", {"GITHUB_ACTIONS": "true", "INPUT_TAG": "v1.2.3"})
+    @patch.dict(  # pyright: ignore[reportAny]  # patch.dict decorator is typed Any
+        "os.environ", {"GITHUB_ACTIONS": "true", "INPUT_TAG": "v1.2.3"}
+    )
     @patch("semantic_tag_increment.cli.GitHubActionsRunner")
-    def test_run_github_action(self, mock_runner_class) -> None:
+    def test_run_github_action(self, mock_runner_class: MagicMock) -> None:
         """Test GitHub Actions runner is called correctly."""
-        mock_runner = MagicMock()
-        mock_runner_class.return_value = mock_runner
+        mock_run = MagicMock()
+        mock_runner_class.return_value = MagicMock(run=mock_run)
 
         run_github_action()
 
         mock_runner_class.assert_called_once()
-        mock_runner.run.assert_called_once()
+        mock_run.assert_called_once()
 
-    @patch.dict(
+    @patch.dict(  # pyright: ignore[reportAny]  # patch.dict decorator is typed Any
         "os.environ",
         {
             "GITHUB_ACTIONS": "true",
@@ -360,7 +370,7 @@ class TestGitHubActions:
         "semantic_tag_increment.cli_interface.GitOperations.get_existing_tags"
     )
     def test_github_actions_integration(
-        self, mock_get_tags, mock_write_outputs
+        self, mock_get_tags: MagicMock, _mock_write_outputs: MagicMock
     ) -> None:
         """Test integration with GitHub Actions environment."""
         mock_get_tags.return_value = set()
@@ -387,9 +397,9 @@ class TestMainFunction:
         ) as mock_context:
             with patch("semantic_tag_increment.main.app") as mock_app:
                 # Set up context to return CLI mode
-                mock_context_instance = mock_context.return_value
-                mock_context_instance.is_cli_mode = True
-                mock_context_instance.debug_mode = False
+                mock_context.return_value = MagicMock(
+                    is_cli_mode=True, debug_mode=False
+                )
 
                 # Mock app to raise SystemExit to simulate normal CLI behavior
                 mock_app.side_effect = SystemExit(0)
@@ -474,9 +484,7 @@ class TestMetadataHandling:
 class TestErrorHandling:
     """Test error handling scenarios."""
 
-    def setup_method(self) -> None:
-        """Set up test fixtures."""
-        self.runner = CliRunner()
+    runner: CliRunner = CliRunner()
 
     def test_empty_prerelease_type(self) -> None:
         """Test that empty prerelease type is rejected."""

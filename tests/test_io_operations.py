@@ -90,7 +90,7 @@ class TestIOOperations:
 
     @patch("builtins.open", side_effect=OSError("Disk full"))
     def test_write_github_output_disk_full(
-        self, mock_open: MagicMock, caplog: pytest.LogCaptureFixture
+        self, _mock_open: MagicMock, caplog: pytest.LogCaptureFixture
     ) -> None:
         """Test GitHub output writing when disk is full."""
         # Set the logging level to capture error messages
