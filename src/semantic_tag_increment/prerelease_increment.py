@@ -105,24 +105,42 @@ class PrereleaseIncrementer(VersionIncrementerBase):
             # Not a prerelease - create first prerelease
             return self._create_first_prerelease(version, prerelease_type)
 
+        type_length = 0
         # Check if we're changing prerelease types (e.g., alpha → beta → rc)
         if prerelease_type:
-            identifiers = version.get_prerelease_identifiers()
-            current_type = identifiers[0].lower() if identifiers else ""
-            # If we're switching from one prerelease type to another
-            if current_type and current_type != prerelease_type.lower():
-                return SemanticVersion(
-                    major=version.major,
-                    minor=version.minor,
-                    patch=version.patch,
-                    prerelease=f"{prerelease_type}.1",
-                    metadata=version.metadata
-                    if self.preserve_metadata
-                    else None,
-                    prefix=version.prefix,
-                )
+            identifiers = [
+                part.lower() for part in version.get_prerelease_identifiers()
+            ]
+            # A dotted type such as rc-x.2 is the current type only when
+            # every one of its identifiers leads the pre-release.
+            wanted = prerelease_type.lower().split(".")
+            if identifiers[: len(wanted)] != wanted:
+                return self._switch_prerelease_type(version, prerelease_type)
+            type_length = len(wanted)
         # Existing prerelease - increment it
-        return self._increment_existing_prerelease(version)
+        return self._increment_existing_prerelease(version, type_length)
+
+    def _switch_prerelease_type(
+        self, version: SemanticVersion, prerelease_type: str
+    ) -> SemanticVersion:
+        """
+        Start a new pre-release type on the same core version.
+
+        Counts from ``<type>.1`` up to the first identifier no existing
+        tag claims.
+        """
+        available_version = self._find_available_prerelease_version(
+            major=version.major,
+            minor=version.minor,
+            patch=version.patch,
+            prerelease_type=prerelease_type,
+            metadata=version.metadata if self.preserve_metadata else None,
+            prefix=version.prefix,
+        )
+        if available_version:
+            return available_version
+
+        raise RuntimeError("Could not find available prerelease version")
 
     def _create_first_prerelease(
         self, version: SemanticVersion, prerelease_type: str | None = None
@@ -171,14 +189,21 @@ class PrereleaseIncrementer(VersionIncrementerBase):
         )
 
     def _increment_existing_prerelease(
-        self, version: SemanticVersion
+        self, version: SemanticVersion, type_length: int = 0
     ) -> SemanticVersion:
         """
         Increment an existing pre-release version.
 
         Uses smart logic to find and increment numeric components.
+        ``type_length`` counts the leading identifiers that make up a
+        requested pre-release type; they are kept as they are, so the
+        counter advanced is one after them, ``.1`` when there is none.
         """
-        numeric_components = version.find_numeric_prerelease_components()
+        numeric_components = [
+            component
+            for component in version.find_numeric_prerelease_components()
+            if component[0] >= type_length
+        ]
 
         if not numeric_components:
             # No numeric components found - add .1 to the end
@@ -212,10 +237,8 @@ class PrereleaseIncrementer(VersionIncrementerBase):
         # The bumped counter is taken, so numbering restarts under the
         # next patch rather than probing further counters on this one.
         if self._version_exists(candidate):
-            prerelease_base = (
-                new_prerelease.split(".")[0]
-                if "." in new_prerelease
-                else new_prerelease
+            prerelease_base = ".".join(
+                new_prerelease.split(".")[: max(type_length, 1)]
             )
             patch = version.patch + 1
 
