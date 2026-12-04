@@ -368,7 +368,7 @@ class TestErrorHandling:
             value: str = "invalid"
 
         with pytest.raises(ValueError):
-            _ = incrementer.increment(version, InvalidIncrement())  # pyright: ignore[reportArgumentType]  # deliberately invalid type
+            _ = incrementer.increment(version, InvalidIncrement())  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # deliberately invalid type
 
 
 @pytest.mark.integration

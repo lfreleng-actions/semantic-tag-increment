@@ -539,7 +539,7 @@ class TestErrorHandling:
             value: str = "fake"
 
         with pytest.raises(ValueError, match="Unsupported increment type"):
-            _ = incrementer.increment(version, FakeIncrementType())  # pyright: ignore[reportArgumentType]  # deliberately invalid type
+            _ = incrementer.increment(version, FakeIncrementType())  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # deliberately invalid type
 
     def test_find_next_available_version_non_prerelease(self) -> None:
         """Test error when trying to find next available for non-prerelease."""
