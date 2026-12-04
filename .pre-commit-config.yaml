@@ -126,11 +126,12 @@ repos:
     rev: a11caebebdbf797e1e96611123db279b334a7675  # frozen: 1.40.2
     hooks:
       - id: basedpyright
-        files: ^src/.+\.py$
+        files: ^(src|tests)/.+\.py$
         additional_dependencies:
           - click>=8.0.0
           - GitPython>=3.1.0
           - PyYAML>=6.0.0
+          - pytest>=9.0.3
           - typer>=0.16.0
           - typing_extensions>=4.0.0
 

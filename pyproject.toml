@@ -151,7 +151,7 @@ precision = 2
 directory = "coverage_html_report"
 
 [tool.basedpyright]
-include = ["src"]
+include = ["src", "tests"]
 pythonVersion = "3.11"
 
 [tool.mypy]
