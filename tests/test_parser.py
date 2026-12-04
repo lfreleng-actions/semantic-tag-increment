@@ -17,7 +17,7 @@ class TestSemanticVersionParser:
     """Test the SemanticVersion parser with various valid and invalid inputs."""
 
     # Valid semantic versions from RegEx101 examples
-    VALID_VERSIONS = [
+    VALID_VERSIONS: list[str] = [
         "0.0.4",
         "1.2.3",
         "10.20.30",
@@ -56,7 +56,7 @@ class TestSemanticVersionParser:
     ]
 
     # Invalid semantic versions
-    INVALID_VERSIONS = [
+    INVALID_VERSIONS: list[str] = [
         "",
         "1",
         "1.2",
@@ -88,15 +88,15 @@ class TestSemanticVersionParser:
     def test_parse_invalid_versions(self, version_string: str) -> None:
         """Test that invalid versions raise ValueError."""
         with pytest.raises(ValueError):
-            SemanticVersion.parse(version_string)
+            _ = SemanticVersion.parse(version_string)
 
     def test_parse_none_or_empty(self) -> None:
         """Test parsing None or empty strings."""
         with pytest.raises(ValueError):
-            SemanticVersion.parse("")
+            _ = SemanticVersion.parse("")
 
         with pytest.raises(ValueError):
-            SemanticVersion.parse(None)  # type: ignore
+            _ = SemanticVersion.parse(None)  # pyright: ignore[reportArgumentType]  # deliberately invalid type
 
     def test_basic_version_parsing(self) -> None:
         """Test parsing basic version components."""

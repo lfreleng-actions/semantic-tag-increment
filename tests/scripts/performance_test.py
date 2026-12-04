@@ -23,7 +23,7 @@ from semantic_tag_increment.parser import SemanticVersion
 
 def generate_test_versions(count: int) -> list[str]:
     """Generate a large set of test version strings."""
-    versions = []
+    versions: list[str] = []
     for major in range(10):
         for minor in range(10):
             for patch in range(count // 100):
@@ -56,7 +56,7 @@ def benchmark_regex_performance():
     parsed_count = 0
     for version_str in test_versions:
         try:
-            SemanticVersion.parse(version_str)
+            _ = SemanticVersion.parse(version_str)
             parsed_count += 1
         except ValueError:
             pass
@@ -85,7 +85,7 @@ def benchmark_version_checking_performance():
     incrementer = VersionIncrementer(existing_tags=set(existing_tags))
 
     # Test versions to check
-    test_checks = []
+    test_checks: list[SemanticVersion] = []
     for i in range(1000):
         if i % 2 == 0:
             # Existing version (should be found in cache)
@@ -103,7 +103,7 @@ def benchmark_version_checking_performance():
 
     exists_count = 0
     for version in test_checks:
-        if incrementer._version_exists(version):
+        if incrementer._version_exists(version):  # pyright: ignore[reportPrivateUsage]  # benchmarks internals
             exists_count += 1
 
     end_time = time.perf_counter()
@@ -134,26 +134,26 @@ def benchmark_cache_efficiency():
     print(f"Testing {num_checks} repeated checks of the same version...")
 
     # First run builds the cache
-    incrementer_cached._version_exists(test_version)
+    _ = incrementer_cached._version_exists(test_version)  # pyright: ignore[reportPrivateUsage]  # benchmarks internals
 
     # Time cached lookups
     start_time = time.perf_counter()
     for _ in range(num_checks):
-        incrementer_cached._version_exists(test_version)
+        _ = incrementer_cached._version_exists(test_version)  # pyright: ignore[reportPrivateUsage]  # benchmarks internals
     cached_time = time.perf_counter() - start_time
 
     # Simulate old approach (rebuild normalization each time)
     start_time = time.perf_counter()
     for _ in range(num_checks):
         # Simulate the old approach without caching
-        incrementer_cached._normalize_version_string(
+        _ = incrementer_cached._normalize_version_string(  # pyright: ignore[reportPrivateUsage]  # benchmarks internals
             test_version.to_string(include_prefix=False)
         )
         # Simulate checking each tag individually
         for tag in existing_tags[
             :100
         ]:  # Check first 100 to keep test reasonable
-            incrementer_cached._normalize_version_string(tag)
+            _ = incrementer_cached._normalize_version_string(tag)  # pyright: ignore[reportPrivateUsage]  # benchmarks internals
     uncached_time = time.perf_counter() - start_time
 
     print(f"⚡ Cached approach: {cached_time:.6f} seconds")

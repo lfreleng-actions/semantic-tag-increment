@@ -81,10 +81,10 @@ class TestIncrementType:
     def test_determine_increment_type_invalid(self) -> None:
         """Test invalid increment types raise ValueError."""
         with pytest.raises(ValueError, match="Invalid increment type"):
-            VersionIncrementer.determine_increment_type("invalid")
+            _ = VersionIncrementer.determine_increment_type("invalid")
 
         with pytest.raises(ValueError):
-            VersionIncrementer.determine_increment_type("")
+            _ = VersionIncrementer.determine_increment_type("")
 
 
 class TestVersionIncrementer:
@@ -412,10 +412,10 @@ class TestConflictDetection:
         v3 = SemanticVersion.parse("v1.2.5")
         v4 = SemanticVersion.parse("1.2.6")
 
-        assert incrementer._version_exists(v1)
-        assert incrementer._version_exists(v2)
-        assert incrementer._version_exists(v3)
-        assert not incrementer._version_exists(v4)
+        assert incrementer._version_exists(v1)  # pyright: ignore[reportPrivateUsage]  # tests internals
+        assert incrementer._version_exists(v2)  # pyright: ignore[reportPrivateUsage]  # tests internals
+        assert incrementer._version_exists(v3)  # pyright: ignore[reportPrivateUsage]  # tests internals
+        assert not incrementer._version_exists(v4)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
     def test_fallback_to_prerelease_when_all_patches_exist(self) -> None:
         """Test fallback to prerelease when all patch versions are taken."""
@@ -441,7 +441,7 @@ class TestNextAvailableVersion:
         existing_tags = {"v1.2.3-dev.1"}
         incrementer = VersionIncrementer(existing_tags)
 
-        result = incrementer._find_next_available_prerelease(
+        result = incrementer._find_next_available_prerelease(  # pyright: ignore[reportPrivateUsage]  # tests internals
             1, 2, 3, "dev", None, "v"
         )
 
@@ -453,7 +453,7 @@ class TestNextAvailableVersion:
         incrementer = VersionIncrementer(existing_tags)
 
         base_version = SemanticVersion.parse("v1.2.3-alpha.1")
-        result = incrementer._find_next_available_version(base_version)
+        result = incrementer._find_next_available_version(base_version)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
         assert result.to_string() == "v1.2.3-alpha.3"
 
@@ -466,7 +466,7 @@ class TestNextAvailableVersion:
         with pytest.raises(
             RuntimeError, match="Could not find available prerelease version"
         ):
-            incrementer._find_next_available_prerelease(
+            _ = incrementer._find_next_available_prerelease(  # pyright: ignore[reportPrivateUsage]  # tests internals
                 1, 2, 3, "dev", None, "v"
             )
 
@@ -479,7 +479,7 @@ class TestNextAvailableVersion:
         with pytest.raises(
             RuntimeError, match="Could not find available version"
         ):
-            incrementer._find_next_available_version(base_version)
+            _ = incrementer._find_next_available_version(base_version)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
 
 class TestVersionSuggestions:
@@ -536,10 +536,10 @@ class TestErrorHandling:
 
         # Create a mock increment type that doesn't exist
         class FakeIncrementType:
-            value = "fake"
+            value: str = "fake"
 
         with pytest.raises(ValueError, match="Unsupported increment type"):
-            incrementer.increment(version, FakeIncrementType())  # type: ignore
+            _ = incrementer.increment(version, FakeIncrementType())  # pyright: ignore[reportArgumentType]  # deliberately invalid type
 
     def test_find_next_available_version_non_prerelease(self) -> None:
         """Test error when trying to find next available for non-prerelease."""
@@ -549,7 +549,7 @@ class TestErrorHandling:
         with pytest.raises(
             ValueError, match="Base version must be a prerelease"
         ):
-            incrementer._find_next_available_version(version)
+            _ = incrementer._find_next_available_version(version)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
 
 class TestEdgeCases:

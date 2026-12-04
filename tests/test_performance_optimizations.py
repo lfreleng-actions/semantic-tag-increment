@@ -38,7 +38,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
         incrementer = VersionIncrementer({"v1.0.0", "v2.0.0", "v3.0.0"})
 
         # Cache should start as None
-        self.assertIsNone(incrementer._normalized_tags_cache)
+        self.assertIsNone(incrementer._normalized_tags_cache)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
     def test_version_cache_building(self):
         """Test that version cache is built on first access."""
@@ -47,13 +47,12 @@ class TestPerformanceOptimizations(unittest.TestCase):
 
         # First call should build the cache
         test_version = SemanticVersion.parse("v1.0.0")
-        result = incrementer._version_exists(test_version)
+        result = incrementer._version_exists(test_version)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
         # Cache should now be populated
-        self.assertIsNotNone(incrementer._normalized_tags_cache)
-        self.assertEqual(
-            len(incrementer._normalized_tags_cache), len(existing_tags)
-        )
+        cache = incrementer._normalized_tags_cache  # pyright: ignore[reportPrivateUsage]  # tests internals
+        assert cache is not None
+        self.assertEqual(len(cache), len(existing_tags))
         self.assertTrue(result)
 
     def test_version_cache_invalidation(self):
@@ -63,18 +62,19 @@ class TestPerformanceOptimizations(unittest.TestCase):
 
         # Build cache
         test_version = SemanticVersion.parse("v1.0.0")
-        incrementer._version_exists(test_version)
-        self.assertIsNotNone(incrementer._normalized_tags_cache)
+        _ = incrementer._version_exists(test_version)  # pyright: ignore[reportPrivateUsage]  # tests internals
+        self.assertIsNotNone(incrementer._normalized_tags_cache)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
         # Update tags should invalidate cache
         new_tags = {"v3.0.0", "v4.0.0"}
         incrementer.update_existing_tags(new_tags)
-        self.assertIsNone(incrementer._normalized_tags_cache)
+        self.assertIsNone(incrementer._normalized_tags_cache)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
         # Next access should rebuild cache with new tags
-        incrementer._version_exists(test_version)
-        self.assertIsNotNone(incrementer._normalized_tags_cache)
-        self.assertEqual(len(incrementer._normalized_tags_cache), len(new_tags))
+        _ = incrementer._version_exists(test_version)  # pyright: ignore[reportPrivateUsage]  # tests internals
+        cache = incrementer._normalized_tags_cache  # pyright: ignore[reportPrivateUsage]  # tests internals
+        assert cache is not None
+        self.assertEqual(len(cache), len(new_tags))
 
     def test_normalized_version_performance(self):
         """Test that version normalization is efficient."""
@@ -91,7 +91,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
 
         for input_version, expected in test_cases:
             with self.subTest(input_version=input_version):
-                result = incrementer._normalize_version_string(input_version)
+                result = incrementer._normalize_version_string(input_version)  # pyright: ignore[reportPrivateUsage]  # tests internals
                 self.assertEqual(result, expected)
 
     def test_cache_performance_improvement(self):
@@ -104,18 +104,19 @@ class TestPerformanceOptimizations(unittest.TestCase):
 
         # Measure first call time (cache building) - single measurement should be sufficient
         start_time = time.perf_counter()
-        result1 = incrementer._version_exists(test_version)
+        result1 = incrementer._version_exists(test_version)  # pyright: ignore[reportPrivateUsage]  # tests internals
         first_call_time = time.perf_counter() - start_time
 
         # Measure subsequent call time (cache usage) - average of a few calls
         second_call_times: list[float] = []
+        second_results: list[bool] = []
         for _ in range(3):  # Just 3 iterations for averaging
             start_time = time.perf_counter()
-            result2 = incrementer._version_exists(test_version)
+            second_results.append(incrementer._version_exists(test_version))  # pyright: ignore[reportPrivateUsage]  # tests internals
             second_call_times.append(time.perf_counter() - start_time)
 
-        # Both should return the same result
-        self.assertEqual(result1, result2)
+        # Every call should return the same result
+        self.assertEqual(second_results, [result1] * 3)
         self.assertTrue(result1)  # v500.0.0 should exist
 
         # Calculate average time for subsequent calls
@@ -145,7 +146,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
         self.assertEqual(incrementer.existing_tags, new_tags)
 
         # Verify cache is invalidated
-        self.assertIsNone(incrementer._normalized_tags_cache)
+        self.assertIsNone(incrementer._normalized_tags_cache)  # pyright: ignore[reportPrivateUsage]  # tests internals
 
     def test_regex_pattern_optimization(self):
         """Test that the optimized regex pattern works correctly."""
@@ -186,7 +187,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
 
         for version, expected in test_cases:
             with self.subTest(version=version.to_string()):
-                result = incrementer._version_exists(version)
+                result = incrementer._version_exists(version)  # pyright: ignore[reportPrivateUsage]  # tests internals
                 self.assertEqual(
                     result,
                     expected,
@@ -195,4 +196,4 @@ class TestPerformanceOptimizations(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    _ = unittest.main()

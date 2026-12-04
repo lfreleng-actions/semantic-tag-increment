@@ -11,7 +11,7 @@ and real-world scenarios.
 
 import os
 import tempfile
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from typer.testing import CliRunner
@@ -238,7 +238,7 @@ class TestRealWorldScenarios:
 class TestGitHubActionsIntegration:
     """Test GitHub Actions integration scenarios."""
 
-    @patch.dict(
+    @patch.dict(  # pyright: ignore[reportAny]  # patch.dict decorator is typed Any
         os.environ,
         {
             "GITHUB_ACTIONS": "true",
@@ -248,13 +248,9 @@ class TestGitHubActionsIntegration:
         },
     )
     @patch("builtins.open")
-    def test_github_actions_complete_flow(self, mock_open):
+    def test_github_actions_complete_flow(self, _mock_open: MagicMock) -> None:
         """Test complete GitHub Actions flow."""
         from semantic_tag_increment.cli import run_github_action
-
-        # Mock file operations
-        mock_file = mock_open.return_value.__enter__.return_value
-        mock_file.write = lambda x: None
 
         # This should not raise an exception
         try:
@@ -347,7 +343,7 @@ class TestErrorHandling:
         """Test handling of various invalid inputs."""
         # Empty string raises ValueError
         with pytest.raises(ValueError):
-            SemanticVersion.parse("")
+            _ = SemanticVersion.parse("")
 
         # Other invalid formats raise ParseError
         invalid_versions = [
@@ -360,7 +356,7 @@ class TestErrorHandling:
 
         for invalid_version in invalid_versions:
             with pytest.raises(ParseError):
-                SemanticVersion.parse(invalid_version)
+                _ = SemanticVersion.parse(invalid_version)
 
     def test_incrementer_error_handling(self) -> None:
         """Test incrementer error handling."""
@@ -369,10 +365,10 @@ class TestErrorHandling:
 
         # Test with invalid increment type (mocked)
         class InvalidIncrement:
-            value = "invalid"
+            value: str = "invalid"
 
         with pytest.raises(ValueError):
-            incrementer.increment(version, InvalidIncrement())  # type: ignore
+            _ = incrementer.increment(version, InvalidIncrement())  # pyright: ignore[reportArgumentType]  # deliberately invalid type
 
 
 @pytest.mark.integration
