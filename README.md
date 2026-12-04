@@ -360,6 +360,32 @@ uv run pytest tests/test_integration.py
 uv run pytest tests/test_performance_optimizations.py
 ```
 
+### Fuzzing
+
+Two [Atheris](https://github.com/google/atheris) harnesses check
+documented contracts against arbitrary input:
+
+- `tests/fuzz_version_parser.py` fuzzes `SemanticVersion.parse`,
+  `is_valid`, round trips through `str()`, precedence and hashing
+- `tests/fuzz_version_incrementer.py` fuzzes
+  `VersionIncrementer.increment` and `determine_increment_type`,
+  with existing tags for conflict checks
+
+Each harness docstring states the contract it checks. A daily
+organisation job runs the harnesses; this repository does not pin
+Atheris. `tests/test_fuzz_harnesses.py` replays every seed in the
+normal test suite. To fuzz by hand from the repository root, on
+Linux with CPython 3.12 to 3.14:
+
+```bash
+uv sync --frozen
+uv run --with atheris python tests/fuzz_version_parser.py \
+  -max_total_time=60
+```
+
+With no path arguments, a harness fuzzes from its built-in seeds.
+Pass a file path to run that input once.
+
 ### Code Quality
 
 ```bash
