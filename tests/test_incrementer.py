@@ -356,6 +356,51 @@ class TestConflictDetection:
         # Should find next available version
         assert result.to_string() == "v1.2.4-dev.3"
 
+    def test_conflict_resolution_prerelease_type_switch(self) -> None:
+        """Switching pre-release type skips counters already tagged."""
+        existing_tags = {"v1.2.3-beta.1", "1.2.3-BETA.2"}
+        incrementer = VersionIncrementer(existing_tags)
+        version = SemanticVersion.parse("v1.2.3-alpha.4")
+        result = incrementer.increment(
+            version, IncrementType.PRERELEASE, "beta"
+        )
+
+        assert result.to_string() == "v1.2.3-beta.3"
+
+    @pytest.mark.parametrize(
+        ("version", "expected"),
+        [
+            ("1.2.4-rc-x.2.1", "1.2.4-rc-x.2.2"),
+            ("1.2.4-RC-X.2.5", "1.2.4-RC-X.2.6"),
+            ("1.2.4-rc-x.1.5", "1.2.4-rc-x.2.1"),
+        ],
+    )
+    def test_prerelease_dotted_type(self, version: str, expected: str) -> None:
+        """A dotted type is the current type only when it all leads."""
+        result = VersionIncrementer(set()).increment(
+            SemanticVersion.parse(version), IncrementType.PRERELEASE, "rc-x.2"
+        )
+
+        assert result.to_string() == expected
+
+    @pytest.mark.parametrize(
+        ("version", "tags", "expected"),
+        [
+            ("1.2.4-rc-x.2.5", ("1.2.4-rc-x.2.6",), "1.2.5-rc-x.2.1"),
+            ("1.2.4-rc-x.2", (), "1.2.4-rc-x.2.1"),
+            ("1.2.4-rc-x.2.beta", (), "1.2.4-rc-x.2.beta.1"),
+        ],
+    )
+    def test_prerelease_dotted_type_kept(
+        self, version: str, tags: tuple[str, ...], expected: str
+    ) -> None:
+        """A current dotted type survives the bump and a conflict."""
+        result = VersionIncrementer(set(tags)).increment(
+            SemanticVersion.parse(version), IncrementType.PRERELEASE, "rc-x.2"
+        )
+
+        assert result.to_string() == expected
+
     def test_conflict_resolution_patch(self) -> None:
         """Test conflict resolution for patch versions."""
         existing_tags = {"v1.2.1", "v1.2.2"}
@@ -609,6 +654,24 @@ class TestEdgeCases:
             result = incrementer.increment(version, increment_type)
             assert result.metadata is None
             assert result.prefix == "v"
+
+    @pytest.mark.parametrize(
+        ("version_string", "existing_tags", "expected"),
+        [
+            ("v1.2.3+build.1", set[str](), "v1.2.4-dev.1"),
+            ("1.2.3-rc.1+build.1", {"1.2.3-rc.2"}, "1.2.4-rc.1"),
+        ],
+    )
+    def test_strip_metadata_from_new_prereleases(
+        self, version_string: str, existing_tags: set[str], expected: str
+    ) -> None:
+        """A first or conflict-moved pre-release drops unkept metadata."""
+        incrementer = VersionIncrementer(existing_tags, preserve_metadata=False)
+        version = SemanticVersion.parse(version_string)
+        result = incrementer.increment(version, IncrementType.PRERELEASE)
+
+        assert result.to_string() == expected
+        assert result.metadata is None
 
     def test_empty_prerelease_components(self) -> None:
         """Test handling of unusual prerelease patterns."""

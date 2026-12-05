@@ -310,6 +310,24 @@ class TestSemanticVersionComparison:
         assert v1 == v3
         assert v2 == v3
 
+    @pytest.mark.parametrize(
+        ("left", "right"),
+        [
+            ("v1.0.0", "1.0.0+x"),
+            ("1.0.0+build1", "V1.0.0+build2"),
+            ("1.0.0-rc.1+a", "v1.0.0-rc.1"),
+            ("1.0.0-01", "1.0.0-1"),
+        ],
+    )
+    def test_equal_versions_hash_equally(self, left: str, right: str) -> None:
+        """Versions equal by precedence share a hash and a set slot."""
+        v1 = SemanticVersion.parse(left)
+        v2 = SemanticVersion.parse(right)
+
+        assert v1 == v2
+        assert hash(v1) == hash(v2)
+        assert len({v1, v2}) == 1
+
     def test_comparison_operators(self) -> None:
         """Test all comparison operators."""
         v1 = SemanticVersion.parse("1.0.0")

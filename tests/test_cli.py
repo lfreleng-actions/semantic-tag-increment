@@ -10,6 +10,7 @@ focused on string mode tag incrementing functionality.
 
 from unittest.mock import MagicMock, patch
 
+import pytest
 from typer.testing import CliRunner
 
 from semantic_tag_increment.cli import main, run_github_action
@@ -549,6 +550,44 @@ class TestErrorHandling:
         )
 
         assert result.exit_code != 0
+
+    @pytest.mark.parametrize("prerelease_type", ["a..b", ".a", "a.", "."])
+    def test_prerelease_type_empty_identifier(
+        self, prerelease_type: str
+    ) -> None:
+        """A pre-release type with an empty identifier is rejected."""
+        result = self.runner.invoke(
+            app,
+            [
+                "--tag",
+                "v1.2.3",
+                "--increment",
+                "prerelease",
+                "--no-check-conflicts",
+                "--prerelease-type",
+                prerelease_type,
+            ],
+        )
+
+        assert result.exit_code != 0
+
+    def test_prerelease_type_dotted_identifiers(self) -> None:
+        """Dot-separated pre-release type identifiers are accepted."""
+        result = self.runner.invoke(
+            app,
+            [
+                "--tag",
+                "v1.2.3",
+                "--increment",
+                "prerelease",
+                "--no-check-conflicts",
+                "--prerelease-type",
+                "rc-x.2",
+            ],
+        )
+
+        assert result.exit_code == 0
+        assert "v1.2.4-rc-x.2.1" in result.output.splitlines()
 
     def test_fetch_timeout_parameter(self) -> None:
         """Test that fetch timeout parameter is accepted and works."""
